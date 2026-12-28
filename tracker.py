@@ -131,6 +131,7 @@ def report(lines, goals, today):
 
 #Print the results for a given resolution
 if __name__ == "__main__":
+    print("Welcome to the New Year's Resolution Tracker!")
     resolution = input("What resolution would you like to track? ").strip().lower()
     count = days_done(CHECKINS, resolution)
     print(f"Check-ins for {resolution}: {count}")
