@@ -64,7 +64,45 @@ def daily_streaks(checkins, resolution, today):
 # -------- Level 3 --------
 # Same as Level 2, with one freeze per calendar month.
 def freeze_streaks(checkins, resolution, today):
-    return None
+    checked_days = set()
+    today_date = date.fromisoformat(today)
+
+    for checkin in checkins:
+        checkin_date_text = checkin[0]
+        checkin_resolution = checkin[1]
+
+        if checkin_resolution == resolution:
+            checkin_date = date.fromisoformat(checkin_date_text)
+
+            if checkin_date <= today_date:
+                checked_days.add(checkin_date)
+
+    if not checked_days:
+        return (0, 0)
+
+    first_date = min(checked_days)
+    months_with_freeze = set()
+    current_streak = 0
+    longest_streak = 0
+    current_date = first_date
+
+    while current_date <= today_date:
+        if current_date in checked_days:
+            current_streak += 1
+            longest_streak = max(longest_streak, current_streak)
+
+        elif current_date < today_date:
+            month = (current_date.year, current_date.month)
+
+            if month not in months_with_freeze:
+                months_with_freeze.add(month)
+
+            else:
+                current_streak = 0
+
+        current_date += timedelta(days=1)
+
+    return (longest_streak, current_streak)
 
 
 # -------- Level 4 --------
@@ -97,7 +135,11 @@ if __name__ == "__main__":
     count = days_done(CHECKINS, resolution)
     print(f"Check-ins for {resolution}: {count}")
     longest_streak, current_streak = daily_streaks(CHECKINS, resolution, TODAY)
+   
+    freeze_longest_streak, freeze_current_streak = freeze_streaks(
+        CHECKINS, resolution, TODAY
+    )
     print(
-        f"Longest streak for {resolution}: {longest_streak}; "
-        f"Current Streak: {current_streak}"
+        f"Longest streak with monthly freeze for {resolution}: "
+        f"{freeze_longest_streak}; Current Streak: {freeze_current_streak}"
     )
